@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table %}
+{% block title %}Order #{{ o.order_id }}{% endblock %}
+{% block content %}
+<h3>Order #{{ o.order_id }} <span class="badge bg-secondary">{{ o.status }}</span></h3>
+<p class="text-muted">{{ o.restaurant }} · {{ o.order_type }} · placed {{ o.order_time|dt }}
+  {% if o.pickup_time %}· pickup {{ o.pickup_time|dt }}{% endif %}
+  {% if o.table_no %}· table {{ o.table_no }}{% endif %} · diner {{ o.diner }}</p>
+{{ data_table(lines, ['item','quantity','unit_price','modifiers','special_request','line_price']) }}
+<div class="row">
+  <div class="col-md-6">
+    <table class="table table-sm bg-white">
+      <tr><th>Order total (fn_order_total)</th><td>${{ o.total }}</td></tr>
+      <tr><th>Paid amount</th><td>{{ '$%s'|format(o.amount) if o.amount is not none else '—' }}</td></tr>
+      <tr><th>Tip</th><td>{{ '$%s'|format(o.tip) if o.tip is not none else '—' }}</td></tr>
+      <tr><th>Payment</th><td>{{ o.method or '—' }} · {{ o.payment_status or 'not paid' }}</td></tr>
+    </table>
+  </div>
+  <div class="col-md-6">
+    {% if session.role == 'manager' %}
+    <form method="post" action="{{ url_for('order_set_status', oid=o.order_id) }}" class="d-flex gap-2">
+      <select name="status" class="form-select w-auto">
+        {% for s in statuses %}<option {% if s == o.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary">Update status</button>
+    </form>
+    {% elif o.status == 'placed' %}
+    <form method="post" action="{{ url_for('order_cancel', oid=o.order_id) }}"
+          onsubmit="return confirm('Cancel this order?')">
+      <button class="btn btn-outline-danger">Cancel order</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

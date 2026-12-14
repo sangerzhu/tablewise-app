@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<h3>Menu · {{ session.restaurant_name }}</h3>
+<table class="table bg-white align-middle">
+  <thead class="table-light"><tr><th>Dish</th><th>Category</th><th>Price / available</th><th>Options</th><th></th></tr></thead>
+  {% for it in menu %}
+  <tr>
+    <td>{{ it.name }} {% if it.is_vegetarian %}🌱{% endif %}</td>
+    <td>{{ it.category }}</td>
+    <td>
+      <form method="post" action="{{ url_for('menu_update', item_id=it.item_id) }}" class="d-flex gap-2 align-items-center">
+        <input name="price" class="form-control form-control-sm w-num" value="{{ it.price }}">
+        <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" name="is_available"
+             {% if it.is_available %}checked{% endif %}></div>
+        <button class="btn btn-sm btn-outline-primary">Save</button>
+      </form>
+    </td>
+    <td class="small">
+      {% for m in it.modifiers %}{{ m.name }} (+${{ m.surcharge }}){% if not loop.last %}, {% endif %}{% endfor %}
+      <form method="post" action="{{ url_for('modifier_add', item_id=it.item_id) }}" class="d-flex gap-1 mt-1">
+        <input name="name" class="form-control form-control-sm" placeholder="New option" maxlength="50" required>
+        <input name="surcharge" class="form-control form-control-sm w-num" placeholder="+$" required>
+        <button class="btn btn-sm btn-outline-secondary">Add</button>
+      </form>
+    </td>
+    <td><form method="post" action="{{ url_for('menu_remove', item_id=it.item_id) }}"
+              onsubmit="return confirm('Remove {{ it.name }} from your menu?')">
+        <button class="btn btn-sm btn-outline-danger">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card"><div class="card-body">
+      <h6>Add an existing dish</h6>
+      <form method="post" action="{{ url_for('menu_add_existing') }}" class="row g-2">
+        <div class="col-8"><select name="item_id" class="form-select">
+          {% for o in others %}<option value="{{ o.item_id }}">{{ o.name }} ({{ o.category }})</option>{% endfor %}
+        </select></div>
+        <div class="col-4"><input name="price" class="form-control" placeholder="Price" required></div>
+        <div class="col-12"><button class="btn btn-primary btn-sm">Add to menu</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-7">
+    <div class="card"><div class="card-body">
+      <h6>Create a new dish</h6>
+      <form method="post" action="{{ url_for('menu_create_item') }}" class="row g-2">
+        <div class="col-6"><input name="name" class="form-control" placeholder="Name" maxlength="100" required></div>
+        <div class="col-6"><select name="category_id" class="form-select">
+          {% for c in categories %}<option value="{{ c.category_id }}">{{ c.name }}</option>{% endfor %}</select></div>
+        <div class="col-12"><input name="description" class="form-control" placeholder="Description" maxlength="255"></div>
+        <div class="col-4"><input name="price" class="form-control" placeholder="Price" required></div>
+        <div class="col-4 form-check mt-2 ms-2"><input class="form-check-input" type="checkbox" name="is_vegetarian" id="veg">
+          <label class="form-check-label" for="veg">Vegetarian</label></div>
+        <div class="col-12"><button class="btn btn-success btn-sm">Create & add</button></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

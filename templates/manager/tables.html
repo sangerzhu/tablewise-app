@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Tables{% endblock %}
+{% block content %}
+<h3>Dining tables · {{ session.restaurant_name }}</h3>
+<table class="table bg-white align-middle">
+  <thead class="table-light"><tr><th>Table</th><th>Seats & location</th><th>Times booked</th><th></th></tr></thead>
+  {% for t in rows %}
+  <tr>
+    <td>{{ t.table_no }}</td>
+    <td><form method="post" action="{{ url_for('table_update', no=t.table_no) }}" class="d-flex gap-2">
+        <input name="capacity" type="number" class="form-control form-control-sm w-num" value="{{ t.capacity }}">
+        <input name="location" class="form-control form-control-sm" value="{{ t.location or '' }}" maxlength="30">
+        <button class="btn btn-sm btn-outline-primary">Save</button></form></td>
+    <td>{{ t.times_booked }}</td>
+    <td><form method="post" action="{{ url_for('table_delete', no=t.table_no) }}"
+              onsubmit="return confirm('Delete table {{ t.table_no }}?')">
+        <button class="btn btn-sm btn-outline-danger">Delete</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+<div class="row"><div class="col-md-8">
+<div class="card shadow-sm"><div class="card-body">
+  <h6>Add a table</h6>
+  <form method="post" action="{{ url_for('table_add') }}" class="row g-2">
+    <div class="col-3"><input name="table_no" type="number" class="form-control" placeholder="Table #" required></div>
+    <div class="col-3"><input name="capacity" type="number" class="form-control" placeholder="Seats" required></div>
+    <div class="col-4"><input name="location" class="form-control" placeholder="Location" maxlength="30"></div>
+    <div class="col-2"><button class="btn btn-success w-100">Add</button></div>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

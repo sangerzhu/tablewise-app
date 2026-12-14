@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start">
+  <div>
+    <h3>{{ r.name }}</h3>
+    <p class="text-muted mb-1">{{ r.street }}, {{ r.city }} {{ r.zip }} · {{ r.phone }} · {{ r.open_hours }}</p>
+    <p>{% for c in cuisines %}<span class="badge bg-secondary me-1">{{ c.cuisine }}</span>{% endfor %}
+       {% if r.avg_rating %}⭐ {{ r.avg_rating }} ({{ r.review_count }} reviews){% endif %}</p>
+  </div>
+  <a href="{{ url_for('order_new', rid=r.restaurant_id) }}" class="btn btn-success">Order takeout</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-4"><div class="card-body">
+      <h5>Book a table</h5>
+      <form method="post" class="row g-2">
+        <div class="col-7"><label class="form-label small">Date & time</label>
+          <input type="datetime-local" name="when" class="form-control" required min="{{ now_local }}"
+                 value="{{ search.when if search else '' }}"></div>
+        <div class="col-5"><label class="form-label small">Party size</label>
+          <input type="number" name="party_size" class="form-control" min="1" max="20" required
+                 value="{{ search.party_size if search else 2 }}"></div>
+        <div class="col-12"><button class="btn btn-primary w-100">Check availability</button></div>
+      </form>
+      {% if free_tables %}
+        <hr><p class="mb-2">Free tables (from <code>sp_find_free_tables</code>):</p>
+        <table class="table table-sm">
+          <tr><th>Table</th><th>Seats</th><th>Location</th><th></th></tr>
+          {% for t in free_tables %}
+          <tr><td>{{ t.table_no }}</td><td>{{ t.capacity }}</td><td>{{ t.location }}</td><td>
+            <form method="post" action="{{ url_for('reservation_create') }}">
+              <input type="hidden" name="restaurant_id" value="{{ r.restaurant_id }}">
+              <input type="hidden" name="when" value="{{ search.when }}">
+              <input type="hidden" name="party_size" value="{{ search.party_size }}">
+              <input type="hidden" name="table_no" value="{{ t.table_no }}">
+              <button class="btn btn-sm btn-success">Reserve</button>
+            </form></td></tr>
+          {% endfor %}
+        </table>
+      {% endif %}
+      {% if search and free_tables %}
+        <form method="post" action="{{ url_for('reservation_create') }}" class="mt-2">
+          <input type="hidden" name="restaurant_id" value="{{ r.restaurant_id }}">
+          <input type="hidden" name="when" value="{{ search.when }}">
+          <input type="hidden" name="party_size" value="{{ search.party_size }}">
+          <button class="btn btn-sm btn-outline-secondary">Request without a table (manager assigns)</button>
+        </form>
+      {% endif %}
+    </div></div>
+
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Reviews</h5>
+      <form method="post" action="{{ url_for('review_create') }}" class="mb-3">
+        <input type="hidden" name="restaurant_id" value="{{ r.restaurant_id }}">
+        <div class="d-flex gap-2 mb-2">
+          <select name="rating" class="form-select w-auto">
+            {% for i in range(5, 0, -1) %}<option value="{{ i }}">{{ '⭐' * i }}</option>{% endfor %}
+          </select>
+        </div>
+        <textarea name="comment" class="form-control mb-2" rows="2" maxlength="500" placeholder="Share your experience"></textarea>
+        <button class="btn btn-sm btn-primary">Post review</button>
+      </form>
+      {% for rv in reviews %}
+        <div class="border-top pt-2 mb-2"><strong>{{ '⭐' * rv.rating }}</strong>
+          <span class="small text-muted">{{ rv.diner }} · {{ rv.review_date }}</span>
+          <div>{{ rv.comment or '' }}</div></div>
+      {% else %}<p class="text-muted">No reviews yet.</p>{% endfor %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Menu</h5>
+      <table class="table table-sm">
+        <tr><th>Dish</th><th>Category</th><th>Price</th><th>Options</th></tr>
+        {% for it in menu %}
+        <tr class="{% if not it.is_available %}text-muted{% endif %}">
+          <td>{{ it.name }} {% if it.is_vegetarian %}🌱{% endif %}
+            <div class="small text-muted">{{ it.description or '' }}</div></td>
+          <td>{{ it.category }}</td>
+          <td>${{ it.price }}{% if not it.is_available %} <span class="badge bg-warning text-dark">sold out</span>{% endif %}</td>
+          <td class="small">{% for m in it.modifiers %}{{ m.name }} (+${{ m.surcharge }}){% if not loop.last %}, {% endif %}{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

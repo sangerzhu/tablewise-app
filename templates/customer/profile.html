@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>My profile</h5>
+      <p class="mb-1">{{ me.email }}</p>
+      <p class="mb-3">Loyalty points: <strong>{{ me.loyalty_points }}</strong> · member since {{ me.registered_date }}</p>
+      <form method="post" class="row g-2">
+        <div class="col-6"><label class="form-label small">First name</label>
+          <input name="first_name" class="form-control" value="{{ me.first_name }}" required maxlength="50"></div>
+        <div class="col-6"><label class="form-label small">Last name</label>
+          <input name="last_name" class="form-control" value="{{ me.last_name }}" required maxlength="50"></div>
+        <div class="col-12"><label class="form-label small">Phone</label>
+          <input name="phone" class="form-control" value="{{ me.phone or '' }}" maxlength="20"></div>
+        <div class="col-12"><button class="btn btn-primary">Save</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-7">
+    <h5>My reviews</h5>
+    <table class="table bg-white">
+      {% for rv in reviews %}
+      <tr><td>{{ rv.restaurant }}</td><td>{{ '⭐' * rv.rating }}</td><td>{{ rv.comment or '' }}</td><td>{{ rv.review_date }}</td>
+        <td><form method="post" action="{{ url_for('review_delete', review_id=rv.review_id) }}"
+              onsubmit="return confirm('Delete this review?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+      {% else %}<tr><td class="text-muted">You have not written any reviews.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

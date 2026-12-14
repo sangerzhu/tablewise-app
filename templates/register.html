@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h3>Create a diner account</h3>
+      <form method="post" class="row g-3 mt-1">
+        <div class="col-6"><label class="form-label">First name</label>
+          <input name="first_name" class="form-control" maxlength="50" required value="{{ request.form.first_name }}"></div>
+        <div class="col-6"><label class="form-label">Last name</label>
+          <input name="last_name" class="form-control" maxlength="50" required value="{{ request.form.last_name }}"></div>
+        <div class="col-12"><label class="form-label">E-mail</label>
+          <input name="email" type="email" class="form-control" maxlength="100" required value="{{ request.form.email }}"></div>
+        <div class="col-12"><label class="form-label">Phone (optional)</label>
+          <input name="phone" class="form-control" maxlength="20" value="{{ request.form.phone }}"></div>
+        <div class="col-12"><button class="btn btn-primary">Register</button>
+          <a href="{{ url_for('login') }}" class="btn btn-link">Back to log in</a></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

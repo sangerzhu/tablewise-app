@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h3>{{ r.name }} <span class="badge bg-{{ 'success' if r.status == 'active' else 'warning' }}">{{ r.status }}</span></h3>
+<p class="text-muted">{{ r.street }}, {{ r.city }} · rating {{ r.avg_rating or '—' }} ({{ r.review_count }} reviews)</p>
+<div class="row g-3 mb-4">
+  {% for label, val, link in [('Tables', stats.tables, url_for('manager_tables')),
+                              ('Menu items', stats.menu_items, url_for('manager_menu')),
+                              ('Upcoming reservations', stats.upcoming, url_for('manager_reservations')),
+                              ('Pending reservations', stats.pending, url_for('manager_reservations', status='pending')),
+                              ('Open orders', stats.open_orders, url_for('manager_orders')),
+                              ('Revenue (paid)', '$%s'|format(stats.revenue), url_for('reports', report='monthly_revenue'))] %}
+  <div class="col-6 col-md-4 col-lg-2"><a href="{{ link }}" class="text-decoration-none text-dark">
+    <div class="card shadow-sm text-center"><div class="card-body p-2">
+      <div class="stat">{{ val }}</div><div class="small text-muted">{{ label }}</div></div></div></a></div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Restaurant information</h5>
+      <form method="post" class="row g-2">
+        <div class="col-12"><label class="form-label small">Phone</label>
+          <input name="phone" class="form-control" value="{{ r.phone or '' }}" maxlength="20"></div>
+        <div class="col-12"><label class="form-label small">Opening hours</label>
+          <input name="open_hours" class="form-control" value="{{ r.open_hours or '' }}" maxlength="50"></div>
+        <div class="col-12"><label class="form-label small">Dining time per reservation (minutes)</label>
+          <input name="dining_minutes" type="number" class="form-control" value="{{ r.dining_minutes }}"></div>
+        <div class="col-12"><button class="btn btn-primary">Save</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-md-7">
+    <h5>Staff</h5>
+    {{ data_table(staff, ['role','first_name','last_name','employee_no','detail']) }}
+  </div>
+</div>
+{% endblock %}

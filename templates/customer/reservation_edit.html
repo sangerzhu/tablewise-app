@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Edit reservation{% endblock %}
+{% block content %}
+<h3>Edit reservation #{{ r.reservation_id }}</h3>
+<div class="row">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <div class="alert alert-info py-2 small">
+        At the current time ({{ r.reserve_datetime|dt }}) you can change this booking to
+        <strong>up to {{ max_free_now }} people</strong>.<br>
+        The largest table at this restaurant seats {{ max_capacity }}.
+      </div>
+      <form method="post" class="row g-3">
+        <div class="col-7"><label class="form-label">Date & time</label>
+          <input type="datetime-local" name="when" class="form-control" required min="{{ now_local }}"
+                 value="{{ r.reserve_datetime.strftime('%Y-%m-%dT%H:%M') }}"></div>
+        <div class="col-5"><label class="form-label">Party size (1–{{ max_capacity }})</label>
+          <input type="number" name="party_size" class="form-control" min="1" max="{{ max_capacity }}"
+                 required value="{{ r.party_size }}"></div>
+        <div class="col-12 small text-muted">If no table fits the new time and party size, your reservation stays unchanged.</div>
+        <div class="col-12"><button class="btn btn-primary">Save</button>
+          <a href="{{ url_for('my_reservations') }}" class="btn btn-link">Back</a></div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

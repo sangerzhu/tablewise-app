@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h3>Reports</h3>
+<p class="text-muted">Predefined queries from Phase 4. Change the parameters and run them against the live database.</p>
+<div class="row g-3">
+  {% for key, rep in reports.items() %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 {% if result and result.key == key %}border-primary{% endif %}">
+      <div class="card-body">
+        <h6 class="card-title">{{ rep.title }}</h6>
+        <form method="get">
+          <input type="hidden" name="report" value="{{ key }}">
+          {% for name, label, typ, default in rep.params %}
+            <label class="form-label small mb-0">{{ label }}</label>
+            <input class="form-control form-control-sm mb-2" name="{{ name }}" type="{{ typ }}"
+                   {% if typ == 'number' %}step="any"{% endif %}
+                   value="{{ values.get(name, default) if result and result.key == key else default }}">
+          {% endfor %}
+          <button class="btn btn-sm btn-primary">Run</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% if result %}
+<hr>
+<h5>{{ result.title }} <span class="badge bg-info">{{ result.rows|length }} rows</span></h5>
+<details class="mb-2"><summary>Show SQL</summary><pre class="sql-box bg-light p-2 border">{{ result.sql }}</pre></details>
+{{ data_table(result.rows, result.cols) }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Restaurants{% endblock %}
+{% block content %}
+<h3>Find a restaurant</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4"><input name="name" class="form-control" placeholder="Name contains..." value="{{ f.name }}"></div>
+  <div class="col-md-3"><select name="city" class="form-select">
+    <option value="">All cities</option>
+    {% for c in cities %}<option {% if f.city == c.city %}selected{% endif %}>{{ c.city }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-3"><select name="cuisine" class="form-select">
+    <option value="">All cuisines</option>
+    {% for c in cuisines %}<option {% if f.cuisine == c.cuisine %}selected{% endif %}>{{ c.cuisine }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+<div class="row g-3">
+  {% for r in rows %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 shadow-sm"><div class="card-body">
+      <h5 class="card-title">{{ r.name }}</h5>
+      <p class="mb-1 text-muted">{{ r.city }} · {{ r.cuisines or '—' }}</p>
+      <p class="mb-1">{% if r.avg_rating %}⭐ {{ r.avg_rating }} ({{ r.review_count }} reviews){% else %}No reviews yet{% endif %}</p>
+      <p class="small text-muted">{{ r.open_hours or '' }}</p>
+      <a href="{{ url_for('restaurant_detail', rid=r.restaurant_id) }}" class="btn btn-outline-primary btn-sm">View & book</a>
+      <a href="{{ url_for('order_new', rid=r.restaurant_id) }}" class="btn btn-outline-success btn-sm">Order takeout</a>
+    </div></div>
+  </div>
+  {% else %}
+  <p class="text-muted">No restaurants match your search.</p>
+  {% endfor %}
+</div>
+{% endblock %}

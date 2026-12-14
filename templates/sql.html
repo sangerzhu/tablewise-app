@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import data_table %}
+{% block title %}SQL Console{% endblock %}
+{% block content %}
+<h3>SQL Console <small class="text-muted fs-6">read-only</small></h3>
+<div class="row">
+  <div class="col-lg-9">
+    <form method="post">
+      <textarea name="sql" rows="7" class="form-control sql-box" placeholder="SELECT * FROM v_restaurant_rating;">{{ sql }}</textarea>
+      <button class="btn btn-primary mt-2">Run query</button>
+      <span class="small text-muted ms-2">Runs inside a READ ONLY transaction — SELECT / WITH / SHOW / DESCRIBE / EXPLAIN only.</span>
+    </form>
+    {% if cols is not none %}
+      <hr>
+      {% if rows %}{{ data_table(rows, cols) }}{% else %}<p class="text-muted">Query returned no rows.</p>{% endif %}
+    {% endif %}
+  </div>
+  <div class="col-lg-3">
+    <h6>Tables & views</h6>
+    <ul class="list-unstyled small">
+      {% for t in tables %}{% set vals = t.values()|list %}
+        <li>{{ vals[0] }} {% if vals[1] == 'VIEW' %}<span class="badge bg-secondary">view</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

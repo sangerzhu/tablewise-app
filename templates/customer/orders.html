@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h3>My orders</h3>
+<table class="table table-hover bg-white">
+  <thead class="table-light"><tr><th>#</th><th>Restaurant</th><th>Placed</th><th>Type</th><th>Status</th><th>Total</th><th>Payment</th><th></th></tr></thead>
+  {% for o in rows %}
+  <tr>
+    <td>{{ o.order_id }}</td><td>{{ o.restaurant }}</td><td>{{ o.order_time|dt }}</td><td>{{ o.order_type }}</td>
+    <td>{{ o.status }}</td><td>${{ o.total }}</td><td>{{ o.method or '' }} {{ o.payment_status or '—' }}</td>
+    <td><a href="{{ url_for('order_detail', oid=o.order_id) }}" class="btn btn-sm btn-outline-primary">Details</a></td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="text-muted">No orders yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Reservations{% endblock %}
+{% block content %}
+<h3>Reservations · {{ session.restaurant_name }}</h3>
+<form class="row g-2 mb-3">
+  <div class="col-md-3"><input type="date" name="day" class="form-control" value="{{ f.day }}"></div>
+  <div class="col-md-3"><select name="status" class="form-select"><option value="">All statuses</option>
+    {% for s in statuses %}<option {% if f.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filter</button></div>
+  <div class="col-md-2"><a href="{{ url_for('manager_reservations') }}" class="btn btn-link">Clear</a></div>
+</form>
+<table class="table bg-white align-middle">
+  <thead class="table-light"><tr><th>#</th><th>Date & time</th><th>Diner</th><th>Party</th><th>Tables</th><th>Status</th></tr></thead>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.reservation_id }}</td><td>{{ r.reserve_datetime|dt }}</td>
+    <td>{{ r.diner }}<div class="small text-muted">{{ r.phone or '' }}</div></td><td>{{ r.party_size }}</td>
+    <td>
+      {% if r.tables %}
+        {{ r.tables }}
+        <form method="post" action="{{ url_for('reservation_unassign', res_id=r.reservation_id) }}" class="d-inline">
+          <button class="btn btn-sm btn-link text-danger p-0 ms-1">release</button></form>
+      {% elif r.status in ['pending','confirmed'] %}
+        <form method="post" action="{{ url_for('reservation_assign', res_id=r.reservation_id) }}" class="d-flex gap-1">
+          <select name="table_no" class="form-select form-select-sm w-auto">
+            {% for t in r.free %}<option value="{{ t.table_no }}">T{{ t.table_no }} ({{ t.capacity }} seats)</option>
+            {% else %}<option disabled>no free table</option>{% endfor %}
+          </select>
+          <button class="btn btn-sm btn-outline-success" {% if not r.free %}disabled{% endif %}>Assign</button>
+        </form>
+      {% else %}—{% endif %}
+    </td>
+    <td>
+      <form method="post" action="{{ url_for('reservation_set_status', res_id=r.reservation_id) }}" class="d-flex gap-1">
+        <select name="status" class="form-select form-select-sm w-auto">
+          {% for s in statuses %}<option {% if s == r.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-outline-primary">Set</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="text-muted">No reservations found.</td></tr>{% endfor %}
+</table>
+{% endblock %}

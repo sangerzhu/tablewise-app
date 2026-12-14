@@ -1,0 +1,17 @@
+{% macro data_table(rows, cols=None) -%}
+  {% set cols = cols or (rows[0].keys()|list if rows else []) %}
+  {% if rows %}
+  <div class="table-responsive">
+  <table class="table table-sm table-striped table-hover bg-white">
+    <thead class="table-light"><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>{% for c in cols %}<td>{{ r[c]|dt if r[c] is not none else '—' }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No rows.</p>
+  {% endif %}
+{%- endmacro %}
