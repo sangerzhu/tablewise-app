@@ -1081,7 +1081,7 @@ REPORTS = {
 
 
 @app.route("/reports", methods=["GET", "POST"])
-@login_required()
+@login_required("manager")
 def reports():
     key = request.values.get("report")
     result = None

@@ -35,9 +35,9 @@
           <li class="nav-item"><a class="nav-link" href="{{ url_for('manager_orders') }}">Orders</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('manager_menu') }}">Menu</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('manager_tables') }}">Tables</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}">Reports</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url_for('sql_console') }}">SQL Console</a></li>
         {% endif %}
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('reports') }}">Reports</a></li>
       </ul>
       <span class="navbar-text me-3 text-nowrap small">
         {{ session.name }} · {{ 'Manager' if session.role == 'manager' else 'Diner' }}
